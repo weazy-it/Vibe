@@ -33,10 +33,6 @@ var builder = WebApplication.CreateBuilder(args);
 String? launchProfile = Environment.GetEnvironmentVariable("LAUNCH_PROFILE");
 switch (launchProfile)
 {
-    case "DOTNETASPIRE":
-        builder.AddServiceDefaults();
-        builder.AddRedisDistributedCache("cache");
-        break;
     case "HTTPS":
     case "HTTP":
         builder.Services.AddStackExchangeRedisCache(options =>

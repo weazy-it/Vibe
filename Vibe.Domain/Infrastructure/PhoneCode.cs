@@ -1,18 +1,12 @@
 ﻿namespace Vibe.Domain.Infrastructure
 {
-    public class PhoneCode
+    public readonly struct PhoneCode(String phone, String code, Int32 validityMinutes, DateTime createdAt)
     {
-        public String Phone { get; }
-        public String Code { get; }
-        public Int32 ValidityMinutes { get; }
-        public DateTime CreatedAt { get; }
+        public String Phone { get; } = phone;
+        public String Code { get; } = code;
+        public Int32 ValidityMinutes { get; } = validityMinutes;
+        public DateTime CreatedAt { get; } = createdAt;
 
-        public PhoneCode(String phone, String code, Int32 validityMinutes, DateTime createdAt)
-        {
-            Phone = phone;
-            Code = code;
-            ValidityMinutes = validityMinutes;
-            CreatedAt = createdAt;
-        }
+        public bool IsExpired => DateTime.UtcNow > CreatedAt.AddMinutes(ValidityMinutes);
     }
 }

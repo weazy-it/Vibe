@@ -37,7 +37,7 @@ namespace Vibe.Services.Clients
             return _clientRepository.GetClient(clientId);
         }
 
-        public Client? GetClientByPhoneNumber(String phoneNumber) 
+        public Client? GetClientByPhoneNumber(String phoneNumber)
         {
             return _clientRepository.GetClientByPhoneNumber(phoneNumber);
         }
@@ -50,13 +50,21 @@ namespace Vibe.Services.Clients
         public Result SendSms(String phoneNumber)
         {
             PhoneCode? phoneCode = _phoneCodeRepository.GetSms(phoneNumber);
-            if(phoneCode is not null)
+            if (phoneCode.HasValue)
             {
-                Boolean isPhoneCodeExpired = DateTime.UtcNow > phoneCode?.CreatedAt.AddMinutes(phoneCode.ValidityMinutes);
-                if(!isPhoneCodeExpired) return Result.Fail("На данный номер телефона уже отправлен код", "phoneCodeAlreadyExist");
+                PhoneCode existPhoneCode = phoneCode.Value;
+                if (!existPhoneCode.IsExpired) return Result.Fail("На данный номер телефона уже отправлен код", "phoneCodeAlreadyExist");
             }
 
-            String code = GenerateCode();
+            Random rnd = new();
+            string code = "";
+            Int32 codeLength = 4;
+            for (int i = 0; i < codeLength; i++)
+            {
+                Int32 number = rnd.Next(0, 9);
+                code += number.ToString();
+            }
+
             return _phoneCodeRepository.SaveSms(phoneNumber, code);
         }
 
@@ -66,24 +74,9 @@ namespace Vibe.Services.Clients
 
             PhoneCode? phoneCode = _phoneCodeRepository.GetSms(clientBlank.Phone);
             if (phoneCode is null) return Result.Fail("Проверьте ввод номера телефона");
-            if (!code.Equals(phoneCode.Code)) return Result.Fail("Введённый тобой код не совпадает с отправленным");
+            if (code != phoneCode.Value.Code) return Result.Fail("Введённый тобой код не совпадает с отправленным");
 
             return Result.Success;
-        }
-
-        public String GenerateCode()
-        {
-            Random rnd = new();
-
-            String code = "";
-            Int32 codeLength = 4;
-            for (int i = 0; i < codeLength; i++)
-            {
-                Int32 number = rnd.Next(0, 9);
-                code += number.ToString();
-            }
-
-            return code;
         }
 
         public Result UpdateClient(Client client)
